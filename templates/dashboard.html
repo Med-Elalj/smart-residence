@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Smart Residence</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:linear-gradient(120deg,#dfe9f3,#ffffff);
+}
+
+.card{
+border-radius:15px;
+}
+
+.title{
+font-weight:700;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+<h2 class="text-center mb-5 title">Dashboard Résidence Intelligente</h2>
+
+<div class="row g-4">
+
+<div class="col-md-3">
+<div class="card text-center shadow p-3">
+<h5>Température 🌡</h5>
+<h2 id="temperature">-- °C</h2>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card text-center shadow p-3">
+<h5>Humidité 💧</h5>
+<h2 id="humidity">-- %</h2>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card text-center shadow p-3">
+<h5>Gaz ⚠</h5>
+<h2 id="gas">--</h2>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card text-center shadow p-3">
+<h5>Fumée 🔥</h5>
+<h2 id="smoke">--</h2>
+</div>
+</div>
+
+</div>
+
+<div class="text-center mt-5">
+
+<a href="/control/" class="btn btn-primary btn-lg">
+Aller au contrôle des équipements
+</a>
+
+</div>
+
+</div>
+
+<script>
+
+fetch("/api/data/")
+.then(response => response.json())
+.then(data => {
+
+document.getElementById("temperature").innerText = data.temperature + " °C"
+document.getElementById("humidity").innerText = data.humidity + " %"
+document.getElementById("gas").innerText = data.gas
+document.getElementById("smoke").innerText = data.smoke
+
+})
+
+</script>
+
+</body>
+</html>

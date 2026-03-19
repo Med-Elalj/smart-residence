@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<title>Contrôle Résidence</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+background:#f5f7fa;
+}
+.control-card{
+border-radius:15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+<h2 class="text-center mb-4">Contrôle des équipements</h2>
+
+<!-- 🔥 Sélection résidence -->
+<div class="text-center mb-4">
+<select id="residence" class="form-select w-25 mx-auto">
+    <option value="A1">Résidence A1</option>
+    <option value="A2">Résidence A2</option>
+    <option value="A3">Résidence A3</option>
+</select>
+</div>
+
+<div class="row g-4">
+
+<!-- LED -->
+<div class="col-md-4">
+<div class="card control-card text-center shadow p-4">
+<h4>LED 💡</h4>
+<button class="btn btn-warning m-2" onclick="ledOn()">Allumer</button>
+<button class="btn btn-secondary m-2" onclick="ledOff()">Éteindre</button>
+</div>
+</div>
+
+<!-- FAN -->
+<div class="col-md-4">
+<div class="card control-card text-center shadow p-4">
+<h4>Ventilateur 🌀</h4>
+<button class="btn btn-success m-2" onclick="fanOn()">Allumer</button>
+<button class="btn btn-danger m-2" onclick="fanOff()">Éteindre</button>
+</div>
+</div>
+
+<!-- WINDOW -->
+<div class="col-md-4">
+<div class="card control-card text-center shadow p-4">
+<h4>Fenêtre 🪟</h4>
+<button class="btn btn-primary m-2" onclick="windowOpen()">Ouvrir</button>
+<button class="btn btn-dark m-2" onclick="windowClose()">Fermer</button>
+</div>
+</div>
+
+</div>
+
+<div class="text-center mt-5">
+<a href="/dashboard/" class="btn btn-outline-primary">
+Retour au dashboard
+</a>
+</div>
+
+</div>
+
+<script>
+
+// 🔥 récupérer la résidence sélectionnée
+function getResidence(){
+    return document.getElementById("residence").value;
+}
+
+// LED
+function ledOn(){
+    fetch(`/api/led/on/${getResidence()}/`)
+}
+
+function ledOff(){
+    fetch(`/api/led/off/${getResidence()}/`)
+}
+
+// FAN
+function fanOn(){
+    fetch(`/api/fan/on/${getResidence()}/`)
+}
+
+function fanOff(){
+    fetch(`/api/fan/off/${getResidence()}/`)
+}
+
+// WINDOW
+function windowOpen(){
+    fetch(`/api/window/open/${getResidence()}/`)
+}
+
+function windowClose(){
+    fetch(`/api/window/close/${getResidence()}/`)
+}
+
+</script>
+
+</body>
+</html>
