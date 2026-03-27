@@ -16,28 +16,23 @@ Including another URLconf
 """
 from iot import views
 from django.contrib import admin
-from django.urls import path
-from iot.views import control, led_status, login_view
-from iot.views import receive_data, get_data, home
-from iot.views import dashboard
-from iot.views import led_on, led_off
-from iot.views import window_open, window_close, window_status
+from django.urls import path, register_converter
+from .converters import DeviceConverter
+from iot.views import control, login_view, receive_data, get_data, home, dashboard, set_on, set_off, get_status, all_status, get_sensor_history
 
+
+register_converter(DeviceConverter, 'device')
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('login/', login_view, name='login'),
-     path('api/sensors/', receive_data),
-     path('api/data/', get_data),
-      path('', home),
-      path('dashboard/', dashboard),
-      path('api/led/on/<str:residence_id>/', led_on),
-      path('api/led/off/<str:residence_id>/', led_off),
-      path('api/led/status/<str:residence_id>/', led_status),
-      path('api/window/open/<str:residence_id>/', window_open),
-    path('api/window/close/<str:residence_id>/', window_close),
-     path('api/window/status/<str:residence_id>/', window_status),
-     path('api/fan/status/<str:residence_id>/', views.fan_status),
-     path('api/fan/on/<str:residence_id>/', views.fan_on),
-path('api/fan/off/<str:residence_id>/', views.fan_off),
-path("control/", control),
+    path('api/sensors/', receive_data),
+    path('api/data/<str:residence_id>', get_data),
+    path("api/sensor-history/<str:residence_id>/", get_sensor_history),
+    path('', home),
+    path('dashboard/', dashboard),
+    path("control/", control),
+    path('api/<device:device>/on/<str:residence_id>/', set_on),
+    path('api/<device:device>/off/<str:residence_id>/', set_off),
+    path('api/<device:device>/status/<str:residence_id>/', get_status),
+    path('api/all/status/<str:residence_id>/', all_status),
 ]

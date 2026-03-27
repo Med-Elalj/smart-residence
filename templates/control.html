@@ -99,11 +99,11 @@ function fanOff(){
 
 // WINDOW
 function windowOpen(){
-    fetch(`/api/window/open/${getResidence()}/`)
+    fetch(`/api/window/on/${getResidence()}/`)
 }
 
 function windowClose(){
-    fetch(`/api/window/close/${getResidence()}/`)
+    fetch(`/api/window/off/${getResidence()}/`)
 }
 
 </script>

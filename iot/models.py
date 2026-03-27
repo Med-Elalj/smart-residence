@@ -15,10 +15,10 @@ class SensorData(models.Model):
         return f"{self.residence_id} - Temp:{self.temperature}"
 class DeviceState(models.Model):
     residence_id = models.CharField(max_length=50, unique=True)
-    led = models.CharField(max_length=10, default="off")
-    fan = models.CharField(max_length=10, default="off")
-    window = models.CharField(max_length=10, default="closed")
+    led = models.BooleanField(default=False)
+    fan = models.BooleanField(default=False)
+    window = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"{self.residence_id} - LED:{self.led}"
+        return f"{self.residence_id} - LED:{self.led}, FAN:{self.fan}, WINDOW:{self.window}."
 # Create your models here.

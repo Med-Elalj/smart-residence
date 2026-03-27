@@ -1,92 +1,140 @@
 <!DOCTYPE html>
 <html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard Smart Residence</title>
 
-<head>
-<meta charset="UTF-8">
-<title>Dashboard Smart Residence</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      body {
+        background: linear-gradient(120deg, #dfe9f3, #ffffff);
+      }
 
-<style>
+      .card {
+        border-radius: 15px;
+      }
 
-body{
-background:linear-gradient(120deg,#dfe9f3,#ffffff);
-}
+      .title {
+        font-weight: 700;
+      }
+    </style>
 
-.card{
-border-radius:15px;
-}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
 
-.title{
-font-weight:700;
-}
+  <body>
+    <div class="container mt-5">
+      <h2 class="text-center mb-5 title">Dashboard Résidence Intelligente</h2>
 
-</style>
+      <div class="row g-4">
+        <div class="col-md-3">
+          <div class="card text-center shadow p-3">
+            <h5>Température 🌡</h5>
+            <h2 id="temperature">-- °C</h2>
+          </div>
+        </div>
 
-</head>
+        <div class="col-md-3">
+          <div class="card text-center shadow p-3">
+            <h5>Humidité 💧</h5>
+            <h2 id="humidity">-- %</h2>
+          </div>
+        </div>
 
-<body>
+        <div class="col-md-3">
+          <div class="card text-center shadow p-3">
+            <h5>Gaz ⚠</h5>
+            <h2 id="gas">--</h2>
+          </div>
+        </div>
 
-<div class="container mt-5">
+        <div class="col-md-3">
+          <div class="card text-center shadow p-3">
+            <h5>Fumée 🔥</h5>
+            <h2 id="smoke">--</h2>
+          </div>
+        </div>
+      </div>
 
-<h2 class="text-center mb-5 title">Dashboard Résidence Intelligente</h2>
+      <canvas id="sensorChart"></canvas>
 
-<div class="row g-4">
+      <div class="text-center mt-5">
+        <a href="/control/" class="btn btn-primary btn-lg">
+          Aller au contrôle des équipements
+        </a>
+      </div>
+    </div>
 
-<div class="col-md-3">
-<div class="card text-center shadow p-3">
-<h5>Température 🌡</h5>
-<h2 id="temperature">-- °C</h2>
-</div>
-</div>
+    <script>
+      fetch("/api/data/A1")
+        .then((response) => response.json())
+        .then((data) => {
+          document.getElementById("temperature").innerText =
+            data.temperature + " °C";
+          document.getElementById("humidity").innerText = data.humidity + " %";
+          document.getElementById("gas").innerText = data.gas;
+          document.getElementById("smoke").innerText = data.smoke;
+        });
+    </script>
+    <script>
+      fetch("/api/sensor-history/A1/")
+        .then((response) => response.json())
+        .then((data) => {
+          const labels = data.map((item) =>
+            new Date(item.created_at).toLocaleTimeString()
+          );
 
-<div class="col-md-3">
-<div class="card text-center shadow p-3">
-<h5>Humidité 💧</h5>
-<h2 id="humidity">-- %</h2>
-</div>
-</div>
+          const temperature = data.map((item) => item.temperature);
+          const humidity = data.map((item) => item.humidity);
+          const gas = data.map((item) => Math.min(item.gas, 150));
 
-<div class="col-md-3">
-<div class="card text-center shadow p-3">
-<h5>Gaz ⚠</h5>
-<h2 id="gas">--</h2>
-</div>
-</div>
+          const ctx = document.getElementById("sensorChart").getContext("2d");
 
-<div class="col-md-3">
-<div class="card text-center shadow p-3">
-<h5>Fumée 🔥</h5>
-<h2 id="smoke">--</h2>
-</div>
-</div>
-
-</div>
-
-<div class="text-center mt-5">
-
-<a href="/control/" class="btn btn-primary btn-lg">
-Aller au contrôle des équipements
-</a>
-
-</div>
-
-</div>
-
-<script>
-
-fetch("/api/data/")
-.then(response => response.json())
-.then(data => {
-
-document.getElementById("temperature").innerText = data.temperature + " °C"
-document.getElementById("humidity").innerText = data.humidity + " %"
-document.getElementById("gas").innerText = data.gas
-document.getElementById("smoke").innerText = data.smoke
-
-})
-
-</script>
-
-</body>
+          new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: "Temperature",
+                  data: temperature,
+                  borderColor: "red",
+                  fill: false,
+                },
+                {
+                  label: "Humidity",
+                  data: humidity,
+                  borderColor: "blue",
+                  fill: false,
+                },
+                {
+                  label: "Gas",
+                  data: gas,
+                  borderColor: "green",
+                  fill: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                x: {
+                  title: {
+                    display: true,
+                    text: "Time",
+                  },
+                },
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        });
+    </script>
+  </body>
 </html>

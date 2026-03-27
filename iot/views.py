@@ -4,6 +4,8 @@ from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
 from .models import SensorData
+from django.utils import timezone
+from datetime import timedelta
 
 @csrf_exempt
 def receive_data(request):
@@ -22,7 +24,7 @@ def receive_data(request):
 
         return JsonResponse({"message": "data saved"})
     
-def get_data(request):
+def get_data(request, residence_id):
 
     data = SensorData.objects.last()
 
@@ -33,6 +35,15 @@ def get_data(request):
         "gas": data.gas,
         "smoke": data.smoke
     })
+
+def get_sensor_history(request, residence_id):
+
+    one_hour_ago = timezone.now() - timedelta(seconds=120)
+
+    data = SensorData.objects.filter(residence_id=residence_id,created_at__gte=one_hour_ago).values("created_at", "temperature", "humidity", "gas")
+
+    return JsonResponse(list(data), safe=False)
+
 def home(request):
     return render(request, "home.html")
 def login_view(request):
@@ -54,81 +65,34 @@ def dashboard(request):
 def control(request):
     return render(request,"control.html")
 
-from django.http import JsonResponse
 from .models import DeviceState
 
-def led_on(request, residence_id):
+def set_on(request, device, residence_id):
     obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
-    obj.led = "on"
+    setattr(obj, device, True)
     obj.save()
-    return JsonResponse({"residence": residence_id, "led": "on"})
+    return JsonResponse({"residence": residence_id, device: getattr(obj, device)})
 
-def led_off(request, residence_id):
+def set_off(request, device, residence_id):
     obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
-    obj.led = "off"
+    setattr(obj, device, False)
     obj.save()
-    return JsonResponse({"residence": residence_id, "led": "off"})
+    return JsonResponse({"residence": residence_id, device: getattr(obj, device)})
 
-def led_status(request, residence_id):
+def get_status(request, device, residence_id):
     obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
     return JsonResponse({
         "residence": residence_id,
-        "led": obj.led
+        device: getattr(obj, device)
     })
 
-
-window_states = {}
-
-def window_open(request, residence_id):
-
-    window_states[residence_id] = "open"
-
-    return JsonResponse({
-        "residence": residence_id,
-        "window": "open"
-    })
-
-
-def window_close(request, residence_id):
-
-    window_states[residence_id] = "closed"
-
-    return JsonResponse({
-        "residence": residence_id,
-        "window": "closed"
-    })
-
-
-def window_status(request, residence_id):
-
-    state = window_states.get(residence_id, "closed")
-
-    return JsonResponse({
-        "residence": residence_id,
-        "window": state
-    })
-
-
-from django.http import JsonResponse
-
-def fan_status(request,residence_id):
-    return JsonResponse({
-        "residence": residence_id,
-        "fan": "off"
-    })
-fan_states = {}
-
-def fan_on(request, residence_id):
-    fan_states[residence_id] = "on"
-    return JsonResponse({
-        "residence": residence_id,
-        "fan": "on"
-    })
-
-def fan_off(request, residence_id):
-    fan_states[residence_id] = "off"
-    return JsonResponse({
-        "residence": residence_id,
-        "fan": "off"
-    })
 # Create your views here.
+
+def all_status(request, residence_id):
+    obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
+    return JsonResponse({
+        "id": residence_id,
+        "led": obj.led,
+        "fan": obj.fan,
+        "window": obj.window
+    })
