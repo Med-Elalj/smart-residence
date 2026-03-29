@@ -61,7 +61,7 @@
       </div>
 
       <canvas id="sensorChart"></canvas>
-
+      <button onclick="downloadCSV()">Download CSV</button>
       <div class="text-center mt-5">
         <a href="/control/" class="btn btn-primary btn-lg">
           Aller au contrôle des équipements
@@ -81,7 +81,7 @@
         });
     </script>
     <script>
-      fetch("/api/sensor-history/A1/")
+      fetch("/api/sensor-history/A1/120")
         .then((response) => response.json())
         .then((data) => {
           const labels = data.map((item) =>
@@ -135,6 +135,55 @@
             },
           });
         });
+
+      async function downloadCSV() {
+        try {
+          const response = await fetch("/api/sensor-history/A1/3600000");
+          const data = await response.json();
+
+          // Convert JSON to CSV
+          const csv = convertToCSV(data);
+
+          // Create a Blob and trigger download
+          const blob = new Blob([csv], { type: "text/csv" });
+          const url = window.URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "sensor_data.csv";
+          document.body.appendChild(a);
+          a.click();
+
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        } catch (error) {
+          console.error("Error downloading CSV:", error);
+        }
+      }
+      function convertToCSV(data) {
+        if (!data || !data.length) return "";
+
+        const headers = Object.keys(data[0]);
+
+        const rows = data.map((obj) =>
+          headers
+            .map((field) => {
+              let value = obj[field] ?? "";
+
+              // Format dates if needed
+              if (field === "created_at") {
+                value = new Date(value).toISOString();
+              }
+
+              // Escape commas & quotes
+              value = String(value).replace(/"/g, '""');
+              return `"${value}"`;
+            })
+            .join(",")
+        );
+
+        return [headers.join(","), ...rows].join("\n");
+      }
     </script>
   </body>
 </html>

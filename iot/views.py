@@ -36,9 +36,9 @@ def get_data(request, residence_id):
         "smoke": data.smoke
     })
 
-def get_sensor_history(request, residence_id):
+def get_sensor_history(request, residence_id,time):
 
-    one_hour_ago = timezone.now() - timedelta(seconds=120)
+    one_hour_ago = timezone.now() - timedelta(seconds=time)
 
     data = SensorData.objects.filter(residence_id=residence_id,created_at__gte=one_hour_ago).values("created_at", "temperature", "humidity", "gas")
 

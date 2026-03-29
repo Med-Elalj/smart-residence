@@ -27,7 +27,7 @@ urlpatterns = [
     path('login/', login_view, name='login'),
     path('api/sensors/', receive_data),
     path('api/data/<str:residence_id>', get_data),
-    path("api/sensor-history/<str:residence_id>/", get_sensor_history),
+    path("api/sensor-history/<str:residence_id>/<int:time>/", get_sensor_history),
     path('', home),
     path('dashboard/', dashboard),
     path("control/", control),
