@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard Smart Residence</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: linear-gradient(120deg, #dfe9f3, #ffffff);
+      }
+
+      .card {
+        border-radius: 15px;
+      }
+
+      .title {
+        font-weight: 700;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    
+
+      <div class="text-center mb-4">
+        <select
+          id="residence"
+          class="form-select w-25 mx-auto"
+          onchange="localStorage.setItem('residence',residence.value)"
+        >
+          <option value="A1">Résidence A1</option>
+          <option value="A2">Résidence A2</option>
+          <option value="C1">Résidence C1</option>
+          <option value="C2">Résidence C2</option>
+        </select>
+        <script>
+          document.addEventListener("DOMContentLoaded",()=>{
+            residence.value = localStorage.getItem("residence");
+            console.log(residence.value);
+          })
+            
+        </script>
+      </div>
+    <div class="container mt-5">
+      <canvas id="temperatureChart"></canvas>
+      <canvas id="humidityChart"></canvas>
+      <canvas id="gasChart"></canvas>
+      <div class="text-center mt-5">
+        <button onclick="downloadCSV()" class="btn btn-primary btn-lg">
+          Download CSV
+        </button>
+      </div>
+
+      <div class="text-center mt-5">
+        <a href="/dashboard/" class="btn btn-outline-primary">
+          Retour au dashboard
+        </a>
+      </div>
+    </div>
+  </body>
+  <script>
+    fetch("/api/sensor-history/A1/120")
+      .then((response) => response.json())
+      .then((data) => {
+        const labels = data.map((item) =>
+          new Date(item.created_at).toLocaleTimeString()
+        );
+
+        const temperature = data.map((item) => item.temperature);
+        const humidity = data.map((item) => item.humidity);
+        const gas = data.map((item) => Math.min(item.gas, 150));
+
+        [
+          {
+            ctx: document.getElementById("temperatureChart").getContext("2d"),
+            dataset: {
+              label: "Temperature",
+              data: temperature,
+              borderColor: "red",
+              fill: false,
+            },
+          },
+          {
+            ctx: document.getElementById("humidityChart").getContext("2d"),
+            dataset: {
+              label: "Humidity",
+              data: humidity,
+              borderColor: "blue",
+              fill: false,
+            },
+          },
+          {
+            ctx: document.getElementById("gasChart").getContext("2d"),
+            dataset: {
+              label: "Gas",
+              data: gas,
+              borderColor: "green",
+              fill: false,
+            },
+          },
+        ].map((a) => {
+          new Chart(a.ctx, {
+            type: "line",
+            data: {
+              labels: labels,
+              datasets: [a.dataset],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                x: {
+                  title: {
+                    display: true,
+                    text: "Time",
+                  },
+                },
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        });
+      });
+
+    async function downloadCSV() {
+      try {
+        const response = await fetch("/api/sensor-history/A1/3600000");
+        const data = await response.json();
+
+        // Convert JSON to CSV
+        const csv = convertToCSV(data);
+
+        // Create a Blob and trigger download
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sensor_data.csv";
+        document.body.appendChild(a);
+        a.click();
+
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("Error downloading CSV:", error);
+      }
+    }
+    function convertToCSV(data) {
+      if (!data || !data.length) return "";
+
+      const headers = Object.keys(data[0]);
+
+      const rows = data.map((obj) =>
+        headers
+          .map((field) => {
+            let value = obj[field] ?? "";
+
+            // Format dates if needed
+            if (field === "created_at") {
+              value = new Date(value).toISOString();
+            }
+
+            // Escape commas & quotes
+            value = String(value).replace(/"/g, '""');
+            return `"${value}"`;
+          })
+          .join(",")
+      );
+
+      return [headers.join(","), ...rows].join("\n");
+    }
+  </script>
+</html>

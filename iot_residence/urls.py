@@ -18,7 +18,7 @@ from iot import views
 from django.contrib import admin
 from django.urls import path, register_converter
 from .converters import DeviceConverter
-from iot.views import control, login_view, receive_data, get_data, home, dashboard, set_on, set_off, get_status, all_status, get_sensor_history
+from iot.views import control, login_view, receive_data, get_data, home, dashboard, set_on, set_off, get_status, all_status, get_sensor_history, historique
 
 
 register_converter(DeviceConverter, 'device')
@@ -31,6 +31,7 @@ urlpatterns = [
     path('', home),
     path('dashboard/', dashboard),
     path("control/", control),
+    path('historique/', historique),
     path('api/<device:device>/on/<str:residence_id>/', set_on),
     path('api/<device:device>/off/<str:residence_id>/', set_off),
     path('api/<device:device>/status/<str:residence_id>/', get_status),

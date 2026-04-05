@@ -24,15 +24,27 @@ border-radius:15px;
 
 <h2 class="text-center mb-4">Contrôle des équipements</h2>
 
-<!-- 🔥 Sélection résidence -->
+
+
 <div class="text-center mb-4">
-<select id="residence" class="form-select w-25 mx-auto">
+  <select
+    id="residence"
+    class="form-select w-25 mx-auto"
+    onchange="localStorage.setItem('residence',residence.value)"
+  >
     <option value="A1">Résidence A1</option>
     <option value="A2">Résidence A2</option>
-    <option value="A3">Résidence A3</option>
-</select>
+    <option value="C1">Résidence C1</option>
+    <option value="C2">Résidence C2</option>
+  </select>
+  <script>
+    document.addEventListener("DOMContentLoaded",()=>{
+      residence.value = localStorage.getItem("residence");
+      console.log(residence.value);
+    })
+      
+  </script>
 </div>
-
 <div class="row g-4">
 
 <!-- LED -->
@@ -73,12 +85,6 @@ Retour au dashboard
 </div>
 
 <script>
-
-// 🔥 récupérer la résidence sélectionnée
-function getResidence(){
-    return document.getElementById("residence").value;
-}
-
 // LED
 function ledOn(){
     fetch(`/api/led/on/${getResidence()}/`)

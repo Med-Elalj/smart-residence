@@ -6,7 +6,6 @@ from django.views.decorators.csrf import csrf_exempt
 from .models import SensorData
 from django.utils import timezone
 from datetime import timedelta
-
 @csrf_exempt
 def receive_data(request):
 
@@ -64,6 +63,8 @@ def dashboard(request):
     return render(request,"dashboard.html")
 def control(request):
     return render(request,"control.html")
+def historique(request):
+    return render(request,"historique.html")
 
 from .models import DeviceState
 
