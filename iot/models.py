@@ -1,4 +1,6 @@
 from django.db import models
+from django.forms.models import model_to_dict
+import json
 
 class SensorData(models.Model):
 
@@ -21,4 +23,11 @@ class DeviceState(models.Model):
 
     def __str__(self):
         return f"{self.residence_id} - LED:{self.led}, FAN:{self.fan}, WINDOW:{self.window}."
+    
+
+    def json(self):
+        """
+        Returns the model instance as a JSON string.
+        """
+        return json.dumps(model_to_dict(self))
 # Create your models here.

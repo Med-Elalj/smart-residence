@@ -86,6 +86,10 @@ Retour au dashboard
 
 <script>
 // LED
+function getResidence()
+{
+  return localStorage.getItem("residence")
+}
 function ledOn(){
     fetch(`/api/led/on/${getResidence()}/`)
 }

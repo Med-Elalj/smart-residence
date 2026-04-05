@@ -67,17 +67,28 @@ def historique(request):
     return render(request,"historique.html")
 
 from .models import DeviceState
-
+from django.forms.models import model_to_dict
+from .mqtt_client import client
 def set_on(request, device, residence_id):
     obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
     setattr(obj, device, True)
     obj.save()
+    try:
+        client.publish(f"/home/{residence_id}/commands",obj.json())
+        print(f"/home/{residence_id}/commands",obj.json())
+    except Exception as e:
+        print("WAAAA ERROR:", e)
     return JsonResponse({"residence": residence_id, device: getattr(obj, device)})
 
 def set_off(request, device, residence_id):
     obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
     setattr(obj, device, False)
     obj.save()
+    try:
+        client.publish(f"/home/{residence_id}/commands",obj.json())
+        print(f"/home/{residence_id}/commands",obj.json())
+    except Exception as e:
+        print("WAAAA ERROR:", e)
     return JsonResponse({"residence": residence_id, device: getattr(obj, device)})
 
 def get_status(request, device, residence_id):
