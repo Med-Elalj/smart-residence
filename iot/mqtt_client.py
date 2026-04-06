@@ -39,6 +39,9 @@ def on_message(client, userdata, msg):
 client.on_connect = on_connect
 client.on_message = on_message
 
+def publish(a,b):
+    client.publish(a,b)
+
 def start():
 
     try:
@@ -48,3 +51,9 @@ def start():
     except Exception as e:
         print("MQTT ERROR:", e)
     
+def reconnect():
+    print("mqtt diconnected")
+    client.loop_stop()
+    start()
+
+client.on_disconnect = reconnect()

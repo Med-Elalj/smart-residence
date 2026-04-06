@@ -9,7 +9,6 @@ class SensorData(models.Model):
     temperature = models.FloatField()
     humidity = models.FloatField()
     gas = models.IntegerField()
-    smoke = models.IntegerField()
 
     created_at = models.DateTimeField(auto_now_add=True)
 

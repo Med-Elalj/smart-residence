@@ -49,34 +49,28 @@
             
         </script>
       </div>
-      <div class="row g-4">
-        <div class="col-md-3">
+      <div class="row g-3">
+        <div class="col-md-4">
           <div class="card text-center shadow p-3">
             <h5>Température 🌡</h5>
             <h2 id="temperature">-- °C</h2>
           </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-4">
           <div class="card text-center shadow p-3">
             <h5>Humidité 💧</h5>
             <h2 id="humidity">-- %</h2>
           </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-4">
           <div class="card text-center shadow p-3">
             <h5>Gaz ⚠</h5>
             <h2 id="gas">--</h2>
           </div>
         </div>
 
-        <div class="col-md-3">
-          <div class="card text-center shadow p-3">
-            <h5>Fumée 🔥</h5>
-            <h2 id="smoke">--</h2>
-          </div>
-        </div>
       </div>
 
       <div class="text-center mt-5">
@@ -93,14 +87,13 @@
     </div>
 
     <script>
-      fetch("/api/data/A1")
+      fetch("/api/data/"+localStorage.getItem("residence"))
         .then((response) => response.json())
         .then((data) => {
           document.getElementById("temperature").innerText =
             data.temperature + " °C";
           document.getElementById("humidity").innerText = data.humidity + " %";
           document.getElementById("gas").innerText = data.gas;
-          document.getElementById("smoke").innerText = data.smoke;
         });
     </script>
   </body>

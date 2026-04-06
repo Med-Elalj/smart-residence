@@ -17,22 +17,20 @@ def receive_data(request):
             residence_id=data["residence_id"],
             temperature=data["temperature"],
             humidity=data["humidity"],
-            gas=data["gas"],
-            smoke=data["smoke"]
+            gas=data["gas"]
         )
 
         return JsonResponse({"message": "data saved"})
     
 def get_data(request, residence_id):
 
-    data = SensorData.objects.last()
+    data = SensorData.objects.filter(residence_id=residence_id).order_by('-created_at').first()
 
     return JsonResponse({
         "residence_id": data.residence_id,
         "temperature": data.temperature,
         "humidity": data.humidity,
-        "gas": data.gas,
-        "smoke": data.smoke
+        "gas": data.gas
     })
 
 def get_sensor_history(request, residence_id,time):
@@ -68,14 +66,15 @@ def historique(request):
 
 from .models import DeviceState
 from django.forms.models import model_to_dict
-from .mqtt_client import client
+from .mqtt_client import publish
 def set_on(request, device, residence_id):
     obj, created = DeviceState.objects.get_or_create(residence_id=residence_id)
     setattr(obj, device, True)
     obj.save()
+    print(obj)
     try:
-        client.publish(f"/home/{residence_id}/commands",obj.json())
-        print(f"/home/{residence_id}/commands",obj.json())
+        print(f"home/{residence_id}/commands",obj.json())
+        publish(f"home/{residence_id}/commands",obj.json())
     except Exception as e:
         print("WAAAA ERROR:", e)
     return JsonResponse({"residence": residence_id, device: getattr(obj, device)})
@@ -85,8 +84,8 @@ def set_off(request, device, residence_id):
     setattr(obj, device, False)
     obj.save()
     try:
-        client.publish(f"/home/{residence_id}/commands",obj.json())
-        print(f"/home/{residence_id}/commands",obj.json())
+        publish(f"home/{residence_id}/commands",obj.json())
+        print(f"home/{residence_id}/commands",obj.json())
     except Exception as e:
         print("WAAAA ERROR:", e)
     return JsonResponse({"residence": residence_id, device: getattr(obj, device)})
